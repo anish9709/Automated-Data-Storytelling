@@ -1,0 +1,103 @@
+{
+  "report_name": "AdventureWorks Sales Performance",
+  "currency": "",
+  "data_file": "data/AdventureWorks_Sales_dataset.xlsx",
+  "default_grain": "Fiscal Quarter",
+  "baseline_periods": {"Fiscal Quarter": 4, "Fiscal Year": 2, "Month": 6},
+  "anomaly_threshold_pct": 25,
+  "anomaly_threshold_pp": 3,
+  "trend_points": 8,
+  "business_context": "",
+  "filter_columns": ["Channel", "Category", "Customer Country-Region"],
+
+  "metrics": {
+    "Revenue":    {"agg": "sum", "column": "Sales Amount", "format": "number", "definition": "Sum of Sales Amount (Power BI: Total Revenue)"},
+    "Total Cost": {"agg": "sum", "column": "Total Product Cost", "format": "number", "definition": "Sum of Total Product Cost"},
+    "Profit":     {"agg": "sum", "column": "Profit", "format": "number", "definition": "Sales Amount minus Total Product Cost"},
+    "Profit %":   {"agg": "ratio", "numerator": "Profit", "denominator": "Sales Amount", "format": "percent", "definition": "Profit divided by Revenue"},
+    "Quantity":   {"agg": "sum", "column": "Order Quantity", "format": "number", "definition": "Sum of Order Quantity"},
+    "Orders":     {"agg": "rows", "format": "number", "definition": "Count of sales order lines (Power BI card 'Total Orders'; one order has several lines)"},
+    "Customers":  {"agg": "distinct", "column": "CustomerKey", "exclude": [-1], "format": "number", "definition": "Distinct customers who bought (excludes the 'Not Applicable' placeholder)"},
+    "Products":   {"agg": "distinct", "column": "ProductKey", "format": "number", "definition": "Distinct products that sold"},
+    "Resellers":  {"agg": "distinct", "column": "ResellerKey", "exclude": [-1], "format": "number", "definition": "Distinct resellers who bought"}
+  },
+
+  "reference_totals": {
+    "Revenue":    {"value": 109809274, "tolerance": 1},
+    "Total Cost": {"value": 97257908, "tolerance": 1},
+    "Profit":     {"value": 12551366, "tolerance": 1},
+    "Profit %":   {"value": 0.1143, "tolerance": 0.00005},
+    "Quantity":   {"value": 274776, "tolerance": 0},
+    "Orders":     {"value": 121253, "tolerance": 0},
+    "Customers":  {"value": 18485, "tolerance": 0, "note": "Power BI counts every row of the Customer table, including one 'Not Applicable' row. The app counts customers who actually bought."},
+    "Products":   {"value": 397, "tolerance": 0, "note": "Power BI counts the whole product catalogue. The app counts products that sold."},
+    "Resellers":  {"value": 701, "tolerance": 0, "note": "Power BI counts every reseller in the Reseller table. The app counts resellers who bought."}
+  },
+
+  "dashboards": [
+    {
+      "name": "Sales Performance Overview",
+      "description": "Headline KPIs (customers, revenue, cost, orders, profit, margin, quantity, products), order quantity and sales by fiscal year, sales by channel.",
+      "metrics": ["Revenue", "Total Cost", "Profit", "Profit %", "Quantity", "Orders", "Customers", "Products"],
+      "trend": ["Revenue", "Quantity"],
+      "breakdowns": [
+        {"dimension": "Channel", "metric": "Revenue", "extra_metrics": ["Profit", "Profit %"], "top_n": 3}
+      ]
+    },
+    {
+      "name": "Time Analysis",
+      "description": "Fiscal quarter and year table (cost, sales, quantity, month-on-month, year-on-year, profit %) and revenue versus cost by fiscal year.",
+      "metrics": ["Revenue", "Total Cost", "Profit", "Profit %", "Quantity"],
+      "trend": ["Revenue", "Profit %", "Quantity"],
+      "trend_points": 12,
+      "trend_yoy": true,
+      "breakdowns": []
+    },
+    {
+      "name": "Product Performance",
+      "description": "Quantity, profit, revenue and cost; revenue by product colour, top categories, top subcategories and top products.",
+      "metrics": ["Quantity", "Profit", "Revenue", "Total Cost"],
+      "trend": [],
+      "breakdowns": [
+        {"dimension": "Category", "metric": "Revenue", "extra_metrics": ["Profit %"], "top_n": 4},
+        {"dimension": "Subcategory", "metric": "Revenue", "top_n": 8},
+        {"dimension": "Color", "metric": "Revenue", "top_n": 6},
+        {"dimension": "Product", "metric": "Revenue", "top_n": 5}
+      ]
+    },
+    {
+      "name": "Reseller & Channel",
+      "description": "Reseller channel only: revenue by business type, top 10 resellers by revenue and by profit, number of resellers.",
+      "filters": {"Channel": ["Reseller"]},
+      "metrics": ["Revenue", "Profit", "Profit %", "Resellers"],
+      "trend": [],
+      "breakdowns": [
+        {"dimension": "Business Type", "metric": "Revenue", "extra_metrics": ["Profit"], "top_n": 3},
+        {"dimension": "Reseller", "metric": "Revenue", "extra_metrics": ["Profit", "Reseller Country-Region"], "top_n": 8},
+        {"dimension": "Reseller Country-Region", "metric": "Revenue", "extra_metrics": ["Profit"], "top_n": 5}
+      ]
+    },
+    {
+      "name": "Profit Analysis",
+      "description": "Profit, profit %, cost and revenue; profit by top products, top subcategories, category and customer country.",
+      "metrics": ["Profit", "Profit %", "Total Cost", "Revenue"],
+      "trend": ["Profit"],
+      "breakdowns": [
+        {"dimension": "Category", "metric": "Profit", "extra_metrics": ["Profit %"], "top_n": 4},
+        {"dimension": "Subcategory", "metric": "Profit", "top_n": 8},
+        {"dimension": "Product", "metric": "Profit", "top_n": 8},
+        {"dimension": "Customer Country-Region", "metric": "Profit", "top_n": 7}
+      ]
+    },
+    {
+      "name": "Geographic Analysis",
+      "description": "Customers and revenue by customer country (a map visual on this page needs an Azure Maps sign-in and is not used). 'Not Applicable' means reseller sales, which have no customer country.",
+      "metrics": ["Customers", "Revenue"],
+      "trend": [],
+      "breakdowns": [
+        {"dimension": "Customer Country-Region", "metric": "Customers", "shares": true, "exclude_segments": ["[Not Applicable]"], "top_n": 6},
+        {"dimension": "Customer Country-Region", "metric": "Revenue", "exclude_segments": ["[Not Applicable]"], "top_n": 6}
+      ]
+    }
+  ]
+}
